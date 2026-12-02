@@ -2,21 +2,17 @@
 
 A Python program that finds safe positions for four warehouse robots on a square grid so that no two robots face each other. It compares two search algorithms, **Backtracking** and **Min-Conflicts**, on **execution time** and **number of states explored**, and includes a Tkinter GUI for placing the robots visually.
 
-## The Problem
+## The placement problem
 
-Four robots (Robot1–Robot4) must be placed on a 4×4 factory grid. Two robots are in danger of colliding if they are:
+Each robot occupies one cell. A pair of robots conflicts if they share a row, column, or diagonal. The rules are the same as the classic four-queens puzzle, with robots shown in place of queens.
 
-- in the **same row** (front/back),
-- in the **same column** (side to side), or
-- on the **same diagonal**.
+The current configuration is set by `GRID_SIZE` and `NUM_ROBOTS` in `robot_placement.py`. The GUI uses a fixed 4 × 4 grid and starts with four robots in randomly selected distinct cells.
 
-This is a constraint satisfaction problem (CSP), equivalent to the classic N-Queens puzzle.
+## Requirements
 
-| CSP element | In this program |
-|---|---|
-| **Variables** | Robot1, Robot2, Robot3, Robot4 |
-| **Domain** | Every cell `(row, col)` on the grid (16 cells for a 4×4 grid) |
-| **Constraint** | For every pair of robots: `r1 != r2`, `c1 != c2`, and `abs(r1 - r2) != abs(c1 - c2)` |
+- Python 3.8 or newer
+- Pillow for the GUI (`PIL`); the command-line solver and benchmark use only the Python standard library
+- Tkinter for the GUI (usually included with Python; on some Linux distributions it is installed separately)
 
 ## Requirements and Usage
 
@@ -83,9 +79,11 @@ python GUI-app.py
 
 The grid size and number of robots are set by `GRID_SIZE` and `NUM_ROBOTS` at the top of `robot_placement.py`. The number of benchmark runs per algorithm is `RUNS` in the main block (default 10).
 
-## How the Code Works
+```bash
+python robot_placement.py
+```
 
-### 1. Constraint helpers
+The script runs backtracking and min-conflicts ten times each by default. It prints per-run time, states, validity, and solution, followed by min/average/max/population standard deviation summaries and a valid arrangement when one was found. Timings vary by machine, and min-conflicts is randomized.
 
 - `conflict(a, b)` returns `True` if robots at cells `a` and `b` share a row, column, or diagonal.
 - `ALL_CELLS` is the list of every `(row, col)` cell, which is each robot's domain.
@@ -93,19 +91,19 @@ The grid size and number of robots are set by `GRID_SIZE` and `NUM_ROBOTS` at th
 
 ### 2. Backtracking: `backtracking()`
 
-Robots are placed one at a time in a fixed order (Robot1, then Robot2, and so on).
+```bash
+python GUI-app.py
+```
 
-1. For the current robot, try each cell on the grid in order.
-2. If the cell does not conflict with any robot already placed, keep it and move on to the next robot.
-3. If no cell works, **backtrack**: undo the previous robot's placement and try its next cell.
+The window opens with four robots randomly placed on the board. Use **Randomly Rearrange Robots** to reposition them, or choose a solver and press **Rearrange Robots** to request a conflict-free arrangement. The checkbox selects min-conflicts; when unchecked, the app uses backtracking. The status line shows the latest run's time and state count, while the panel below records runs and summarizes time, states, and success rate for each algorithm.
 
 It only finds out a choice was bad when a later robot has no legal cell, so it wastes effort on dead ends. Because it is deterministic, it explores the same number of states (274 on a 4×4 grid) and returns the same solution every run.
 
-**States counted:** every time a cell is tried for a robot.
+## Algorithms and metrics
 
 ### 3. Min-Conflicts: `min_conflicts(max_steps=1000, max_restarts=20)`
 
-A local search that works with complete (possibly invalid) arrangements instead of building one robot at a time.
+`run_once(algorithm)` measures one run with `time.perf_counter()`, counts the algorithm's states, and checks the result with `is_valid()`. The state counts have different meanings in the two solvers:
 
 1. Place one robot in each row, in a random column.
 2. If no robot is in conflict, the arrangement is valid and the search stops.
@@ -139,9 +137,13 @@ Shows the 4×4 grid with four robot images placed in random cells.
 - **Randomly Rearrange Robots** scatters the robots into random, distinct cells (not necessarily a valid arrangement).
 - **Stats panel** (bottom of the window): each solver run is logged with its run number, algorithm, time, states, and whether it was valid. Above the log, a running summary for each algorithm shows the run count, average time, average/min/max states, and success rate. The status bar shows the latest run's time and state count.
 
-## Metrics
+![Min-conflicts execution time across ten runs](Min-Conflicts-Time-Graph.png)
 
-| Metric | Meaning |
+![Backtracking and min-conflicts state counts across ten runs](Backtracking-vs-MinConflict-States.png)
+
+## Project files
+
+| File | Purpose |
 |---|---|
 | **Time (ms)** | Wall-clock time for one solver call |
 | **States** | Number of states examined (defined per algorithm above) |
